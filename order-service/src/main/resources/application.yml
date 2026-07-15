@@ -1,6 +1,6 @@
 spring:
   application:
-    name: order_hub
+    name: order_service
   profiles:
     active: local
 
