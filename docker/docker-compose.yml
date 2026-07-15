@@ -50,14 +50,14 @@ services:
       DATABASE_NAME: ${POSTGRES_DB}
       SPRING_JPA_HIBERNATE_DDL_AUTO: ${SPRING_JPA_HIBERNATE_DDL_AUTO:-validate}
 
-      LOG_LEVEL: INFO
+      LOG_LEVEL: DEBUG
       LOGING_LEVEL_COM_ORDERHUB: DEBUG
 
       MANAGEMENT_METRICS_EXPORT_PROMETHEUS_ENABLED: "true"  # Включаем экспорт в Prometheus
       MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE: health,info,prometheus,metrics,loggers
-      MAMAGEMENT_TRACING_ENABLE: "true"
-      MANAGEMENT_TRACING_PROBABILITY: "1.0"
-      MANAGEMENT_OTL_TRACING_ENDPOINT: "http://jaeger:4318/v1/traces"
+      MANAGEMENT_TRACING_ENABLED: "true"
+      MANAGEMENT_TRACING_SAMPLING_PROBABILITY: "1.0"
+      MANAGEMENT_OPENTELEMETRY_TRACING_ENDPOINT: http://jaeger:4318/v1/traces
 
       NOTIFICATION_SERVICE_URL: ${NOTIFICATION_SERVICE_URL}
 
@@ -86,21 +86,21 @@ services:
       - "${NOTIFICATION_SERVICE_PORT:-8082}:8082"
     environment:
       SERVER_PORT: 8082
-      LOG_LEVEL: INFO
+      LOG_LEVEL: DEBUG
       LOGING_LEVEL_COM_ORDERHUB: DEBUG
 
       MANAGEMENT_METRICS_EXPORT_PROMETHEUS_ENABLED: "true"  # Включаем экспорт в Prometheus
-      MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE: health,info,prometheus,metrics,loggers
-      MAMAGEMENT_TRACING_ENABLE: "true"
-      MANAGEMENT_TRACING_PROBABILITY: "1.0"
-      MANAGEMENT_OTL_TRACING_ENDPOINT: "http://jaeger:4318/v1/traces"
+      MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE: health,info,prometheus,metrics,loggers,beans
+      MANAGEMENT_TRACING_ENABLED: "true"
+      MANAGEMENT_TRACING_SAMPLING_PROBABILITY: "1.0"
+      MANAGEMENT_OPENTELEMETRY_TRACING_ENDPOINT: http://jaeger:4318/v1/traces
     depends_on:
       database:
         condition: service_healthy
     restart: unless-stopped
     healthcheck:
       # Проверка, что Spring Boot жив и отвечает
-      test: [ "CMD", "curl", "-f", "http://localhost:8081/actuator/health" ]
+      test: [ "CMD", "curl", "-f", "http://localhost:8082/actuator/health" ]
       interval: 30s      # Реже, чем у БД (Spring Boot тяжелее стартует)
       timeout: 10s
       retries: 3
@@ -109,13 +109,14 @@ services:
       - orderhub-network
 
   jaeger:
-    image: jaegertracing/all-in-one
+    image: jaegertracing/all-in-one:1.52
     container_name: jaeger-orderhub
     ports:
       - "16686:16686"
       - "4318:4318"
     environment:
-      COLLECTOR_OLTP_ENABLE: "true"
+      COLLECTOR_OTLP_ENABLED: "true"
+      # Храним трассы в памяти (для демо), в production нужен persistent storage
       SPAN_STORAGE_TYPE: memory
     restart: unless-stopped
     networks:

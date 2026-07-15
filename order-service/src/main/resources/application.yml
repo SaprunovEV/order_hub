@@ -24,9 +24,9 @@ spring:
 
 management:
   tracing:
-    enable: "true"
+    enabled: "true"
     probability: "1.0"
-  oltp:
+  opentelemetry:
     tracing:
       endpoint: http://jaeger:4318/v1/traces
   metrics:
@@ -47,6 +47,7 @@ management:
           - metrics
           - prometheus
           - loggers
+          - beans
 
   endpoint:
     health:
@@ -65,4 +66,11 @@ server:
 
 logging:
   level:
+    io.micrometer.tracing: DEBUG
+    io.opentelemetry: DEBUG
+    org.springframework.boot.actuate: DEBUG
     org.hibernate.org: ${LOGGING_LEVEL:DEBUG}
+
+
+url:
+  notification: ${NOTIFICATION_SERVICE_URL}

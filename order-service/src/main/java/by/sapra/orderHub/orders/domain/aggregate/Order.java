@@ -3,10 +3,13 @@ package by.sapra.orderHub.orders.domain.aggregate;
 import by.sapra.orderHub.orders.domain.command.CreateOrderCommand;
 import by.sapra.orderHub.orders.domain.entityObjects.OrderItem;
 import by.sapra.orderHub.orders.domain.entityObjects.OrderItems;
+import by.sapra.orderHub.orders.domain.events.CreateOrderEvent;
+import by.sapra.orderHub.orders.domain.events.data.CreateOrderData;
 import by.sapra.orderHub.orders.domain.valueObjects.OrderStatus;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.springframework.data.domain.AbstractAggregateRoot;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -16,7 +19,7 @@ import java.util.List;
 @Table(name = "orders")
 @Getter
 @NoArgsConstructor
-public class Order {
+public class Order extends AbstractAggregateRoot<Order> {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -37,6 +40,13 @@ public class Order {
         this.status = OrderStatus.CREATED;
         setItems(command.items());
         setBusinessesId();
+        addEvent(new CreateOrderEvent(CreateOrderData.builder()
+                .orderId(getOrderNumber().getBusinessId())
+                .build()));
+    }
+
+    private void addEvent(Object event) {
+        registerEvent(event);
     }
 
     public BigDecimal totalPrice() {

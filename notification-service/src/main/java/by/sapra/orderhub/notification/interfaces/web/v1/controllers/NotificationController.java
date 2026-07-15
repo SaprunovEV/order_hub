@@ -21,6 +21,8 @@ public class NotificationController {
 
         Thread.sleep(200);
 
+        log.info("Запрос с id {} был отправлен", payload.orderId());
+
         return ResponseEntity.noContent().build();
     }
 }
