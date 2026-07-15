@@ -1,4 +1,4 @@
-package by.sapra.notificationservice;
+package by.sapra.orderhub.notification;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
