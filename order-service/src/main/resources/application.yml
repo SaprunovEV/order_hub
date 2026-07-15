@@ -23,6 +23,12 @@ spring:
     enabled: true
 
 management:
+  tracing:
+    enable: "true"
+    probability: "1.0"
+  oltp:
+    tracing:
+      endpoint: http://jaeger:4318/v1/traces
   metrics:
     distribution:
       percentiles-histogram:
