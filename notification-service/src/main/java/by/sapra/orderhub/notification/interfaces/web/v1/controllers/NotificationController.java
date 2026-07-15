@@ -17,7 +17,7 @@ public class NotificationController {
     @PostMapping
     public ResponseEntity<Void> notify(@RequestBody NotificationPayload payload) {
 
-        log.info("Пришел запрос на отправку с id {}", payload.orderId());
+        log.info("Пришел запрос на отправку с id {}, с типом {}", payload.orderId(), payload.eventType());
 
         Thread.sleep(200);
 
