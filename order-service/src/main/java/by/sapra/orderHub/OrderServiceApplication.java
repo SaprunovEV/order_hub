@@ -4,10 +4,10 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
-public class OrderHubApplication {
+public class OrderServiceApplication {
 
     static void main(String[] args) {
-        SpringApplication.run(OrderHubApplication.class, args);
+        SpringApplication.run(OrderServiceApplication.class, args);
     }
 
 }

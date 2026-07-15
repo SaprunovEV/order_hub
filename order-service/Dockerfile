@@ -41,8 +41,8 @@ ARG BUILD_DATE
 
 LABEL version=${APP_VERSION}
 LABEL build-date=${BUILD_DATE}
-LABEL description="OrderHub Production Application (Gradle Build)"
-LABEL org.opencontainers.image.source="https://github.com/Oleborn/OrderHub"
+LABEL description="OrderService Production Application (Gradle Build)"
+LABEL org.opencontainers.image.source="https://github.com"
 
 WORKDIR /app
 
