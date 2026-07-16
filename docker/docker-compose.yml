@@ -51,16 +51,15 @@ services:
       SPRING_JPA_HIBERNATE_DDL_AUTO: ${SPRING_JPA_HIBERNATE_DDL_AUTO:-validate}
 
       LOG_LEVEL: DEBUG
-      LOGING_LEVEL_COM_ORDERHUB: DEBUG
 
       MANAGEMENT_METRICS_EXPORT_PROMETHEUS_ENABLED: "true"  # Включаем экспорт в Prometheus
-      MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE: health,info,prometheus,metrics,loggers
+      MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE: health,info,prometheus,metrics,loggers,beans,env
       MANAGEMENT_TRACING_ENABLED: "true"
       MANAGEMENT_TRACING_SAMPLING_PROBABILITY: "1.0"
-      MANAGEMENT_OPENTELEMETRY_TRACING_ENDPOINT: http://jaeger:4318/v1/traces
+
+      JAEGER_BAS_URL: http://jaeger:4318
 
       NOTIFICATION_SERVICE_URL: ${NOTIFICATION_SERVICE_URL}
-
     depends_on:
       database:
         condition: service_healthy
@@ -90,10 +89,11 @@ services:
       LOGING_LEVEL_COM_ORDERHUB: DEBUG
 
       MANAGEMENT_METRICS_EXPORT_PROMETHEUS_ENABLED: "true"  # Включаем экспорт в Prometheus
-      MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE: health,info,prometheus,metrics,loggers,beans
+      MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE: health,info,prometheus,metrics,loggers,beans,env
       MANAGEMENT_TRACING_ENABLED: "true"
       MANAGEMENT_TRACING_SAMPLING_PROBABILITY: "1.0"
-      MANAGEMENT_OPENTELEMETRY_TRACING_ENDPOINT: http://jaeger:4318/v1/traces
+
+      JAEGER_BAS_URL: http://jaeger:4318
     depends_on:
       database:
         condition: service_healthy
