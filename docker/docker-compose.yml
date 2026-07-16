@@ -32,7 +32,7 @@ services:
 
   order_service:
     build:
-      context: ../
+      context: ../order-service/
       dockerfile: Dockerfile
       args:
         APP_VERSION: ${APP_VERSION:-0.0.1}
@@ -50,10 +50,16 @@ services:
       DATABASE_NAME: ${POSTGRES_DB}
       SPRING_JPA_HIBERNATE_DDL_AUTO: ${SPRING_JPA_HIBERNATE_DDL_AUTO:-validate}
 
-      LOG_LEVEL: INFO
+      LOG_LEVEL: DEBUG
 
       MANAGEMENT_METRICS_EXPORT_PROMETHEUS_ENABLED: "true"  # Включаем экспорт в Prometheus
-      MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE: health,info,prometheus,metrics,loggers
+      MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE: health,info,prometheus,metrics,loggers,beans,env
+      MANAGEMENT_TRACING_ENABLED: "true"
+      MANAGEMENT_TRACING_SAMPLING_PROBABILITY: "1.0"
+
+      JAEGER_BAS_URL: http://jaeger:4318
+
+      NOTIFICATION_SERVICE_URL: ${NOTIFICATION_SERVICE_URL}
     depends_on:
       database:
         condition: service_healthy
@@ -68,11 +74,59 @@ services:
     networks:
       - orderhub-network
 
+  notification-service:
+    build:
+      context: ../notification-service
+      dockerfile: Dockerfile
+      args:
+        APP_VERSION: ${APP_VERSION:-0.0.1}
+    container_name: notification-service-orderhub
+    ports:
+      - "${NOTIFICATION_SERVICE_PORT:-8082}:8082"
+    environment:
+      SERVER_PORT: 8082
+      LOG_LEVEL: DEBUG
+      LOGING_LEVEL_COM_ORDERHUB: DEBUG
+
+      MANAGEMENT_METRICS_EXPORT_PROMETHEUS_ENABLED: "true"  # Включаем экспорт в Prometheus
+      MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE: health,info,prometheus,metrics,loggers,beans,env
+      MANAGEMENT_TRACING_ENABLED: "true"
+      MANAGEMENT_TRACING_SAMPLING_PROBABILITY: "1.0"
+
+      JAEGER_BAS_URL: http://jaeger:4318
+    depends_on:
+      database:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      # Проверка, что Spring Boot жив и отвечает
+      test: [ "CMD", "curl", "-f", "http://localhost:8082/actuator/health" ]
+      interval: 30s      # Реже, чем у БД (Spring Boot тяжелее стартует)
+      timeout: 10s
+      retries: 3
+      start_period: 40s  # Даём время на запуск (первые 40с не проверяем)
+    networks:
+      - orderhub-network
+
+  jaeger:
+    image: jaegertracing/all-in-one:1.52
+    container_name: jaeger-orderhub
+    ports:
+      - "16686:16686"
+      - "4318:4318"
+    environment:
+      COLLECTOR_OTLP_ENABLED: "true"
+      # Храним трассы в памяти (для демо), в production нужен persistent storage
+      SPAN_STORAGE_TYPE: memory
+    restart: unless-stopped
+    networks:
+      - orderhub-network
+
   prometheus:
     image: prom/prometheus:v2.47.0
     container_name: prometheus_order_hub
     volumes:
-      - ../src/main/resources/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ../order-service/src/main/resources/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - prometheus_data:/prometheus
     command:
       - '--config.file=/etc/prometheus/prometheus.yml'
@@ -119,6 +173,8 @@ volumes:
     name: order_hub_prometheus_data
   grafana_data:
     name: order_hub_grafana_data
+  jaeger_data:
+    name: orderhub_jaeger_data
 
 networks:
   orderhub-network:

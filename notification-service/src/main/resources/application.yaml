@@ -1,0 +1,23 @@
+spring:
+  application:
+    name: notification-service
+
+management:
+  tracing:
+    enabled: "true"
+    probability: "1.0"
+  otlp:
+    metrics:
+      export:
+        enabled: ${OLTP_METRIC_ENABLED:false}
+        url: ${JAEGER_BAS_URL:http://localhost:4318}/v1/metrics
+  opentelemetry:
+    logging:
+      export:
+        otlp:
+          endpoint: ${JAEGER_BAS_URL:http://localhost:4318}/v1/logs
+    tracing:
+      export:
+        otlp:
+          endpoint: ${JAEGER_BAS_URL:http://localhost:4318}/v1/traces
+          transport: http
