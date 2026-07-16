@@ -24,11 +24,25 @@ spring:
 
 management:
   tracing:
+    propagation:
+      type: w3c
     enabled: "true"
     probability: "1.0"
+  otlp:
+    metrics:
+      export:
+        enabled: ${OLTP_METRIC_ENABLED:false}
+        url: ${JAEGER_BAS_URL:http://localhost:4318}/v1/metrics
   opentelemetry:
+    logging:
+      export:
+        otlp:
+          endpoint: ${JAEGER_BAS_URL:http://localhost:4318}/v1/logs
     tracing:
-      endpoint: http://jaeger:4318/v1/traces
+      export:
+        otlp:
+          endpoint: ${JAEGER_BAS_URL:http://localhost:4318}/v1/traces
+          transport: http
   metrics:
     distribution:
       percentiles-histogram:
@@ -48,6 +62,7 @@ management:
           - prometheus
           - loggers
           - beans
+          - env
 
   endpoint:
     health:
@@ -66,9 +81,6 @@ server:
 
 logging:
   level:
-    io.micrometer.tracing: DEBUG
-    io.opentelemetry: DEBUG
-    org.springframework.boot.actuate: DEBUG
     org.hibernate.org: ${LOGGING_LEVEL:DEBUG}
 
 
