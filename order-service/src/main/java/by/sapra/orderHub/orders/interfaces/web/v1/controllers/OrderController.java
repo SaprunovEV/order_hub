@@ -5,7 +5,6 @@ import by.sapra.orderHub.orders.application.queries.OrderQueryService;
 import by.sapra.orderHub.orders.domain.query.OrderByNumberQuery;
 import by.sapra.orderHub.orders.interfaces.web.v1.model.CreateOrderPayload;
 import by.sapra.orderHub.orders.interfaces.web.v1.model.OrderResource;
-import io.micrometer.tracing.annotation.NewSpan;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
