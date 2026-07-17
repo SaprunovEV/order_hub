@@ -9,6 +9,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.Random;
+
 @RestController
 @RequestMapping("/api/v1/notifications")
 @Slf4j
@@ -19,7 +21,18 @@ public class NotificationController {
 
         log.info("Пришел запрос на отправку с id {}, с типом {}", payload.orderId(), payload.eventType());
 
-        Thread.sleep(200);
+        int random = new Random().nextInt(100);
+
+        log.info("Выпало число {}", random);
+
+        if (random < 15) {
+            log.warn("Чёт долго стали пахать в notification'ах наших");
+            Thread.sleep(150);
+        } else if (random > 65) {
+            log.error("Случилось нечто страшное в службе notification-service с заказом {}", payload.orderId());
+            throw new RuntimeException("Вот это нечто страшное и случилось с заказом " + payload.orderId());
+        }
+
 
         log.info("Запрос с id {} был отправлен", payload.orderId());
 
